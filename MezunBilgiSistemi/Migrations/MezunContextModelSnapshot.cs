@@ -157,6 +157,8 @@ namespace MezunBilgiSistemi.Migrations
 
                     b.HasIndex("DurumId");
 
+                    b.HasIndex("IsDeleted");
+
                     b.HasIndex("RolId");
 
                     b.HasIndex("SehirId");
