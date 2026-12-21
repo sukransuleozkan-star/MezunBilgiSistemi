@@ -1,0 +1,118 @@
+﻿@* Yeni Mezun Kaydı Formu - Yardımcı Tablolar için Dropdown (Açılır Liste) Kullanılmıştır *@
+@model MezunBilgiSistemi.Models.Kullanici
+
+@{
+    ViewData["Title"] = "Yeni Mezun Kaydı";
+    int currentYear = DateTime.Now.Year;
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-light fw-bold text-primary">
+            <i class="bi bi-person-plus-fill me-2"></i>Yeni Mezun Kaydı
+        </div>
+        <div class="card-body p-4">
+            <form asp-controller="Kullanici" asp-action="KayitOl" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="AdSoyad" class="form-label fw-bold">Ad Soyad</label>
+                        <input type="text" asp-for="AdSoyad" class="form-control" placeholder="Ad ve soyad" required />
+                        <span asp-validation-for="AdSoyad" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Email" class="form-label fw-bold">E-posta</label>
+                        <input type="email" asp-for="Email" class="form-control" placeholder="ornek@alanadi.com" required />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Sifre" class="form-label fw-bold">Şifre</label>
+                        <input type="password" asp-for="Sifre" class="form-control" autocomplete="new-password" required />
+                        <span asp-validation-for="Sifre" class="text-danger small"></span>
+                    </div>
+
+                    @* Yeni mezun kaydı oluşturulurken öğrenim durumunu (Önlisans / Lisans) seçtirebilmek için *@
+                    <div class="col-md-6">
+                        <label asp-for="OgrenimDurumu" class="form-label fw-bold">Öğrenim Durumu</label>
+                        <select asp-for="OgrenimDurumu" class="form-select">
+                            <option value="">-- Seçiniz --</option>
+                            <option value="Önlisans">Önlisans</option>
+                            <option value="Lisans">Lisans</option>
+                        </select>
+                        <span asp-validation-for="OgrenimDurumu" class="text-danger small"></span>
+                    </div>
+
+                    @* 1. YARDIMCI TABLO DROPDOWN: Departman Seçimi *@
+                    <div class="col-md-6">
+                        <label asp-for="DepartmanId" class="form-label fw-bold">Departman / Bölüm</label>
+                        <select asp-for="DepartmanId" class="form-select" asp-items="ViewBag.DepartmanId" required>
+                            <option value="">-- Departman Seçiniz --</option>
+                        </select>
+                        <span asp-validation-for="DepartmanId" class="text-danger small"></span>
+                    </div>
+
+                    @* 2. YARDIMCI TABLO DROPDOWN: Şehir Seçimi *@
+                    <div class="col-md-6">
+                        <label asp-for="SehirId" class="form-label fw-bold">Şehir</label>
+                        <select asp-for="SehirId" class="form-select" asp-items="ViewBag.SehirId" required>
+                            <option value="">-- Şehir Seçiniz --</option>
+                        </select>
+                        <span asp-validation-for="SehirId" class="text-danger small"></span>
+                    </div>
+
+                    @* YETKİ TABLOSU DROPDOWN: Rol Seçimi *@
+                    <div class="col-md-6">
+                        <label asp-for="RolId" class="form-label fw-bold">Yetki (Rol)</label>
+                        <select asp-for="RolId" class="form-select" asp-items="ViewBag.RolId">
+                            <option value="">-- Varsayılan (Üye) --</option>
+                        </select>
+                        <span asp-validation-for="RolId" class="text-danger small"></span>
+                    </div>
+
+                    @* Durumlar lookup tablosundan gelen durumları seçtirebilmek; boş bırakılırsa varsayılan "Yeni Giriş" atanır *@
+                    <div class="col-md-6">
+                        <label asp-for="DurumId" class="form-label fw-bold">Durum</label>
+                        <select asp-for="DurumId" class="form-select" asp-items="ViewBag.DurumId">
+                            <option value="">-- Varsayılan (Yeni Giriş) --</option>
+                        </select>
+                        <span asp-validation-for="DurumId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="CalistigiKurum" class="form-label fw-bold">Çalıştığı Kurum</label>
+                        <input type="text" asp-for="CalistigiKurum" class="form-control" placeholder="Kurum adı (isteğe bağlı)" />
+                        <span asp-validation-for="CalistigiKurum" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Unvan" class="form-label fw-bold">Ünvan</label>
+                        <input type="text" asp-for="Unvan" class="form-control" placeholder="Ünvanınız (isteğe bağlı)" />
+                        <span asp-validation-for="Unvan" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="MezuniyetYili" class="form-label fw-bold">Mezuniyet Yılı</label>
+                        <input type="number" asp-for="MezuniyetYili" min="1950" max="@currentYear" class="form-control" />
+                        <span asp-validation-for="MezuniyetYili" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-circle me-1"></i>Kaydet
+                    </button>
+                    <a asp-controller="Kullanici" asp-action="Index" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>İptal
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

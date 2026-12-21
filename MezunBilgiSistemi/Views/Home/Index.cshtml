@@ -1,0 +1,79 @@
+﻿@model MezunBilgiSistemi.Models.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    bool isAuthenticated = User.Identity != null && User.Identity.IsAuthenticated;
+    bool isAdmin = isAuthenticated && User.IsInRole("Yönetici");
+}
+
+@* Üst Tanıtım Alanı (Hero Bölümü) *@
+<div class="p-4 p-md-5 mb-4 bg-light rounded-3 text-center border shadow-sm">
+    <div class="container-fluid py-2">
+        <h1 class="display-5 fw-bold text-primary">
+            <i class="bi bi-mortarboard-fill me-2"></i>Mezun Bilgi Sistemine Hoş Geldiniz
+        </h1>
+        <p class="fs-5 text-muted mx-auto" style="max-width: 820px;">
+            Mezunlarımızın kariyer yolculuklarını takip etmek, aynı şehirde veya aynı sektörde çalışan mezunları
+            çapraz filtreleme ile bir araya getirmek için tasarlanmıştır.
+        </p>
+        <div class="d-flex justify-content-center flex-wrap gap-2 mt-3">
+            <a asp-controller="Filtre" asp-action="Index" class="btn btn-primary btn-lg">
+                <i class="bi bi-funnel-fill me-1"></i> Mezun Filtreleme &amp; Eşleştirme Ekranı
+            </a>
+            @if (!isAuthenticated)
+            {
+                <a asp-controller="Giris" asp-action="UyeOl" class="btn btn-outline-primary btn-lg">
+                    <i class="bi bi-person-plus-fill me-1"></i> Yeni Kayıt / Üye Ol
+                </a>
+            }
+            else if (isAdmin)
+            {
+                <a asp-controller="Kullanici" asp-action="KayitOl" class="btn btn-outline-primary btn-lg">
+                    <i class="bi bi-person-plus-fill me-1"></i> Kayıt Yap
+                </a>
+            }
+            else
+            {
+                <a asp-controller="Kullanici" asp-action="CvForm" class="btn btn-outline-primary btn-lg">
+                    <i class="bi bi-file-earmark-person-fill me-1"></i> Bilgi Formum
+                </a>
+            }
+        </div>
+    </div>
+</div>
+
+@* Özet İstatistik Kartları (Dinamik Veriler) *@
+<div class="row g-3 mb-4 text-center">
+    <div class="col-6 col-md-3">
+        <div class="card h-100 shadow-sm border-0 border-start border-4 border-primary bg-light">
+            <div class="card-body py-3">
+                <div class="text-muted small fw-bold">TOPLAM MEZUN</div>
+                <div class="fs-3 fw-bold text-primary">@Model.ToplamMezunSayisi</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card h-100 shadow-sm border-0 border-start border-4 border-success bg-light">
+            <div class="card-body py-3">
+                <div class="text-muted small fw-bold">ONAYLI MEZUN</div>
+                <div class="fs-3 fw-bold text-success">@Model.OnayliMezunSayisi</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card h-100 shadow-sm border-0 border-start border-4 border-warning bg-light">
+            <div class="card-body py-3">
+                <div class="text-muted small fw-bold">ONAY BEKLEYEN</div>
+                <div class="fs-3 fw-bold text-warning">@Model.BekleyenOnaySayisi</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card h-100 shadow-sm border-0 border-start border-4 border-info bg-light">
+            <div class="card-body py-3">
+                <div class="text-muted small fw-bold">DEPARTMAN SAYISI</div>
+                <div class="fs-3 fw-bold text-info">@Model.ToplamDepartmanSayisi</div>
+            </div>
+        </div>
+    </div>
+</div>

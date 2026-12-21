@@ -1,0 +1,124 @@
+﻿@model MezunBilgiSistemi.Models.Kullanici
+
+@{
+    ViewData["Title"] = "Mezun Düzenle";
+    int currentYear = DateTime.Now.Year;
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-light fw-bold text-primary d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-pencil-square me-2"></i>Mezun Bilgilerini Düzenle</span>
+            <span class="badge bg-secondary">#@Model.KullaniciId</span>
+        </div>
+        <div class="card-body p-4">
+            <form asp-controller="Kullanici" asp-action="Guncelle" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="KullaniciId" />
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="AdSoyad" class="form-label fw-bold">Ad Soyad</label>
+                        <input type="text" asp-for="AdSoyad" class="form-control" required />
+                        <span asp-validation-for="AdSoyad" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Email" class="form-label fw-bold">E-posta</label>
+                        <input type="email" asp-for="Email" class="form-control" required />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Sifre" class="form-label fw-bold">Şifre</label>
+                        <input type="password" asp-for="Sifre" class="form-control" placeholder="Değiştirmek istemiyorsanız boş bırakın" />
+                        <span asp-validation-for="Sifre" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="OnayDurumu" class="form-label fw-bold">Admin Onay Durumu</label>
+                        <select asp-for="OnayDurumu" class="form-select">
+                            <option value="Beklemede">Beklemede</option>
+                            <option value="Onaylandı">Onaylandı</option>
+                            <option value="Reddedildi">Reddedildi</option>
+                        </select>
+                        <span asp-validation-for="OnayDurumu" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="OgrenimDurumu" class="form-label fw-bold">Öğrenim Durumu</label>
+                        <select asp-for="OgrenimDurumu" class="form-select">
+                            <option value="">-- Seçiniz --</option>
+                            <option value="Önlisans">Önlisans</option>
+                            <option value="Lisans">Lisans</option>
+                        </select>
+                        <span asp-validation-for="OgrenimDurumu" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="DepartmanId" class="form-label fw-bold">Departman / Bölüm</label>
+                        <select asp-for="DepartmanId" class="form-select" asp-items="ViewBag.DepartmanId">
+                            <option value="">-- Departman Seçiniz --</option>
+                        </select>
+                        <span asp-validation-for="DepartmanId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="SehirId" class="form-label fw-bold">Şehir</label>
+                        <select asp-for="SehirId" class="form-select" asp-items="ViewBag.SehirId">
+                            <option value="">-- Şehir Seçiniz --</option>
+                        </select>
+                        <span asp-validation-for="SehirId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="RolId" class="form-label fw-bold">Yetki (Rol)</label>
+                        <select asp-for="RolId" class="form-select" asp-items="ViewBag.RolId">
+                            <option value="">-- Rol Seçiniz --</option>
+                        </select>
+                        <span asp-validation-for="RolId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="DurumId" class="form-label fw-bold">Çalışma Durumu</label>
+                        <select asp-for="DurumId" class="form-select" asp-items="ViewBag.DurumId">
+                            <option value="">-- Durum Seçiniz --</option>
+                        </select>
+                        <span asp-validation-for="DurumId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="MezuniyetYili" class="form-label fw-bold">Mezuniyet Yılı</label>
+                        <input type="number" asp-for="MezuniyetYili" min="1950" max="@currentYear" class="form-control" />
+                        <span asp-validation-for="MezuniyetYili" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="CalistigiKurum" class="form-label fw-bold">Çalıştığı Kurum</label>
+                        <input type="text" asp-for="CalistigiKurum" class="form-control" placeholder="Kurum adı" />
+                        <span asp-validation-for="CalistigiKurum" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Unvan" class="form-label fw-bold">Ünvan</label>
+                        <input type="text" asp-for="Unvan" class="form-control" placeholder="Ünvan bilgisi" />
+                        <span asp-validation-for="Unvan" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle me-1"></i>Değişiklikleri Kaydet
+                    </button>
+                    <a asp-controller="Kullanici" asp-action="Index" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>İptal
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

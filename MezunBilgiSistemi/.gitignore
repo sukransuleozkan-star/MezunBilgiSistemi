@@ -1,0 +1,22 @@
+## .NET / Visual Studio
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+.vs/
+.vscode/
+packages/
+*.user
+*.userosscache
+*.suo
+*.sln.docstates
+
+## ASP.NET Core / EF
+appsettings.*.json
+!appsettings.Example.json
+wwwroot/uploads/
+
+## OS / Logs
+Thumbs.db
+Desktop.ini
+*.log

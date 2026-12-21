@@ -1,0 +1,206 @@
+﻿@* Çapraz Mezun Filtreleme Ekranı *@
+@model MezunBilgiSistemi.Models.MezunFiltreViewModel
+
+@{
+    ViewData["Title"] = "Mezun Filtreleme";
+    int? aktifMinYil = ViewBag.MinYil as int?;
+    int? aktifMaxYil = ViewBag.MaxYil as int?;
+    string aktifSiralama = ViewBag.Siralama as string ?? string.Empty;
+    int toplamKayit = Model.Mezunlar?.Count() ?? 0;
+    int currentYear = DateTime.Now.Year;
+}
+
+<div class="container mt-4">
+    <h2 class="text-primary mb-3">
+        <i class="bi bi-funnel-fill me-2"></i>Mezun Arama ve Filtreleme
+    </h2>
+
+    @* Filtreleme Formu (GET) *@
+    <form asp-controller="Filtre" asp-action="Index" method="get" class="card p-3 shadow-sm mb-4 bg-light">
+        <div class="row g-3 align-items-end">
+
+            @* 1. Şehir Açılır Listesi *@
+            <div class="col-md-3">
+                <label class="form-label fw-bold">Şehir</label>
+                <select name="sehirId" class="form-select">
+                    <option value="">-- Tüm Şehirler --</option>
+                    @if (Model.Sehirler != null)
+                    {
+                        foreach (var sehir in Model.Sehirler)
+                        {
+                            <option value="@sehir.SehirId" selected="@(Model.SecilenSehirId == sehir.SehirId)">
+                                @sehir.SehirAdi
+                            </option>
+                        }
+                    }
+                </select>
+            </div>
+
+            @* 2. Departman Açılır Listesi *@
+            <div class="col-md-3">
+                <label class="form-label fw-bold">Departman / Bölüm</label>
+                <select name="departmanId" class="form-select">
+                    <option value="">-- Tüm Departmanlar --</option>
+                    @if (Model.Departmanlar != null)
+                    {
+                        foreach (var dep in Model.Departmanlar)
+                        {
+                            <option value="@dep.DepartmanId" selected="@(Model.SecilenDepartmanId == dep.DepartmanId)">
+                                @dep.DepartmanAdi
+                            </option>
+                        }
+                    }
+                </select>
+            </div>
+
+            @* 3. Çalıştığı Kurum *@
+            <div class="col-md-3">
+                <label class="form-label fw-bold">Çalıştığı Kurum</label>
+                <input type="text"
+                       name="kurum"
+                       value="@Model.SecilenKurum"
+                       list="kurumListesi"
+                       class="form-control"
+                       placeholder="Kurum adı yazın veya seçin..." />
+                @if (Model.Kurumlar != null)
+                {
+                    <datalist id="kurumListesi">
+                        @foreach (var krm in Model.Kurumlar)
+                        {
+                            <option value="@krm"></option>
+                        }
+                    </datalist>
+                }
+            </div>
+
+            @* 4. Durum Açılır Listesi *@
+            <div class="col-md-3">
+                <label class="form-label fw-bold">Durum</label>
+                <select name="durumId" class="form-select">
+                    <option value="">-- Tüm Durumlar --</option>
+                    @if (Model.Durumlar != null)
+                    {
+                        foreach (var drm in Model.Durumlar)
+                        {
+                            <option value="@drm.DurumId" selected="@(Model.SecilenDurumId == drm.DurumId)">
+                                @drm.DurumAdi
+                            </option>
+                        }
+                    }
+                </select>
+            </div>
+
+            @* 5. Öğrenim Durumu *@
+            <div class="col-md-3">
+                <label class="form-label fw-bold">Öğrenim Durumu</label>
+                <select name="ogrenimDurumu" class="form-select">
+                    <option value="">-- Tümü --</option>
+                    <option value="Önlisans" selected="@(Model.SecilenOgrenimDurumu == "Önlisans")">Önlisans</option>
+                    <option value="Lisans" selected="@(Model.SecilenOgrenimDurumu == "Lisans")">Lisans</option>
+                </select>
+            </div>
+
+            @* 6. Mezuniyet Yılı Aralığı (Min - Max) *@
+            <div class="col-6 col-md-2">
+                <label class="form-label fw-bold">Min Mezuniyet Yılı</label>
+                <input type="number"
+                       name="minYil"
+                       value="@aktifMinYil"
+                       min="1950"
+                       max="@currentYear"
+                       class="form-control"
+                       placeholder="1980" />
+            </div>
+
+            <div class="col-6 col-md-2">
+                <label class="form-label fw-bold">Max Mezuniyet Yılı</label>
+                <input type="number"
+                       name="maxYil"
+                       value="@aktifMaxYil"
+                       min="1950"
+                       max="@currentYear"
+                       class="form-control"
+                       placeholder="@currentYear" />
+            </div>
+
+            @* 7. Sıralama *@
+            <div class="col-md-2">
+                <label class="form-label fw-bold">Sıralama</label>
+                <select name="siralama" class="form-select">
+                    <option value="" selected="@(string.IsNullOrEmpty(aktifSiralama))">Varsayılan</option>
+                    <option value="ad_asc" selected="@(aktifSiralama == "ad_asc")">Ad Soyad (A-Z)</option>
+                    <option value="ad_desc" selected="@(aktifSiralama == "ad_desc")">Ad Soyad (Z-A)</option>
+                    <option value="yil_desc" selected="@(aktifSiralama == "yil_desc")">Yıl (Yeni-Eski)</option>
+                    <option value="yil_asc" selected="@(aktifSiralama == "yil_asc")">Yıl (Eski-Yeni)</option>
+                </select>
+            </div>
+
+            @* Filtrele ve Temizle Butonları *@
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search me-1"></i>Filtrele / Ara
+                </button>
+                <a asp-controller="Filtre" asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i>Temizle
+                </a>
+            </div>
+        </div>
+    </form>
+
+    @* Sonuç Bilgisi *@
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="text-muted small">
+            Listelenen Toplam Kayıt: <strong class="text-dark">@toplamKayit</strong>
+        </span>
+    </div>
+
+    @* Filtreleme Sonuç Tablosu *@
+    @if (Model.Mezunlar != null && Model.Mezunlar.Any())
+    {
+        <div class="table-responsive shadow-sm rounded">
+            <table class="table table-bordered table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Ad Soyad</th>
+                        <th>Öğrenim Durumu</th>
+                        <th>Departman</th>
+                        <th>Şehir</th>
+                        <th>Çalıştığı Kurum</th>
+                        <th>Ünvan</th>
+                        <th>Mezuniyet Yılı</th>
+                        <th>Durum</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var mezun in Model.Mezunlar)
+                    {
+                        string durumAdi = mezun.Durum != null ? mezun.Durum.DurumAdi : "Yeni Giriş";
+                        string durumRozetClass = durumAdi == "Yeni Giriş"
+                        ? "bg-danger"
+                        : (durumAdi == "Çalışıyor" ? "bg-success" : "bg-warning text-dark");
+
+                        <tr>
+                            <td class="fw-bold">@mezun.AdSoyad</td>
+                            <td>@(string.IsNullOrEmpty(mezun.OgrenimDurumu) ? "-" : mezun.OgrenimDurumu)</td>
+                            <td>@(mezun.Departman != null ? mezun.Departman.DepartmanAdi : "-")</td>
+                            <td>@(mezun.Sehir != null ? mezun.Sehir.SehirAdi : "-")</td>
+                            <td>@(string.IsNullOrEmpty(mezun.CalistigiKurum) ? "-" : mezun.CalistigiKurum)</td>
+                            <td>@(string.IsNullOrEmpty(mezun.Unvan) ? "-" : mezun.Unvan)</td>
+                            <td>@(mezun.MezuniyetYili > 0 ? mezun.MezuniyetYili.ToString() : "-")</td>
+                            <td><span class="badge @durumRozetClass">@durumAdi</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning text-center py-4 shadow-sm">
+            <p class="mb-2 fw-semibold">Arama kriterlerinize uygun kayıt bulunamadı.</p>
+            <a asp-controller="Filtre" asp-action="Index" class="btn btn-sm btn-outline-dark">
+                <i class="bi bi-arrow-counterclockwise me-1"></i>Filtreyi Temizle
+            </a>
+        </div>
+    }
+</div>

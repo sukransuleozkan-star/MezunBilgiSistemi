@@ -1,0 +1,69 @@
+﻿@model MezunBilgiSistemi.Models.Kullanici
+
+@{
+    ViewData["Title"] = "Mezun Bilgi Formu";
+}
+
+<div class="container mt-4" style="max-width: 600px;">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Mezun Bilgi / CV Formu</h5>
+        </div>
+        <div class="card-body">
+            @if (TempData["Basari"] != null)
+            {
+                <div class="alert alert-success">@TempData["Basari"]</div>
+            }
+
+            <form asp-action="CvForm" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="KullaniciId" />
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Ad Soyad</label>
+                    <input asp-for="AdSoyad" class="form-control" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Yaşadığı Şehir</label>
+                    <select asp-for="SehirId" asp-items="ViewBag.SehirId" class="form-select" required>
+                        <option value="">-- Şehir Seçiniz --</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Öğrenim Durumu</label>
+                    <select asp-for="OgrenimDurumu" class="form-select" required>
+                        <option value="">-- Seçiniz --</option>
+                        <option value="Önlisans">Önlisans</option>
+                        <option value="Lisans">Lisans</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Çalıştığı Kurum</label>
+                    <input asp-for="CalistigiKurum" class="form-control" placeholder="Örn: ABC Teknoloji A.Ş." />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Ünvan</label>
+                    <input asp-for="Unvan" class="form-control" placeholder="Örn: Yazılım Geliştirici" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Mezuniyet Yılı</label>
+                    <input asp-for="MezuniyetYili" type="number" class="form-control" min="1990" max="2035" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Durum</label>
+                    <select asp-for="DurumId" asp-items="ViewBag.DurumId" class="form-select">
+                        <option value="">-- Durum Seçiniz --</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-success w-100">Bilgileri Kaydet</button>
+            </form>
+        </div>
+    </div>
+</div>

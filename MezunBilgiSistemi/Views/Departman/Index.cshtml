@@ -1,0 +1,113 @@
+﻿@* Tüm departmanların tablo halinde listelendiği ve yönetim butonlarının bulunduğu görünüm *@
+@model IEnumerable<MezunBilgiSistemi.Models.Departman>
+
+@{
+    ViewData["Title"] = "Departman Yönetimi";
+    bool isYonetici = User.Identity != null && User.Identity.IsAuthenticated && User.IsInRole("Yönetici");
+    string aktifArama = ViewBag.Arama as string ?? string.Empty;
+    string aktifSiralama = ViewBag.Siralama as string ?? string.Empty;
+    int toplamKayit = Model?.Count() ?? 0;
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <h2 class="text-primary mb-0">
+            <i class="bi bi-building me-2"></i>Departman Listesi
+        </h2>
+        @if (isYonetici)
+        {
+            <a asp-controller="Departman" asp-action="Ekle" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-1"></i>Yeni Departman Ekle
+            </a>
+        }
+    </div>
+
+    @* Tablo Üstü Arama ve Sıralama Formu (GET) *@
+    <div class="card shadow-sm border-0 mb-3 bg-light">
+        <div class="card-body">
+            <form asp-controller="Departman" asp-action="Index" method="get" class="row g-2 align-items-end">
+                <div class="col-md-6">
+                    <label class="form-label small fw-bold mb-1">Departman Ara</label>
+                    <input type="text"
+                           name="arama"
+                           value="@aktifArama"
+                           class="form-control form-control-sm"
+                           placeholder="Departman adına göre ara..." />
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold mb-1">Sıralama</label>
+                    <select name="siralama" class="form-select form-select-sm">
+                        <option value="" selected="@(string.IsNullOrEmpty(aktifSiralama))">Departman Adı (A-Z)</option>
+                        <option value="ad_desc" selected="@(aktifSiralama == "ad_desc")">Departman Adı (Z-A)</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary btn-sm w-100 text-nowrap">
+                        <i class="bi bi-search me-1"></i>Filtrele / Ara
+                    </button>
+                    <a asp-controller="Departman" asp-action="Index" class="btn btn-outline-secondary btn-sm text-nowrap">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>Temizle
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @* Sonuç Bilgisi *@
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="text-muted small">
+            Listelenen Toplam Kayıt: <strong class="text-dark">@toplamKayit</strong>
+        </span>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="table-responsive shadow-sm rounded">
+            <table class="table table-bordered table-striped table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th style="width: 90px;">ID</th>
+                        <th>Departman Adı</th>
+                        @if (isYonetici)
+                        {
+                            <th class="text-center" style="width: 200px;">İşlemler</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.DepartmanId</td>
+                            <td class="fw-semibold">@item.DepartmanAdi</td>
+                            @if (isYonetici)
+                            {
+                                <td class="text-center">
+                                    <div class="d-flex justify-content-center gap-1">
+                                        <a asp-controller="Departman" asp-action="Guncelle" asp-route-id="@item.DepartmanId" class="btn btn-warning btn-sm text-nowrap">
+                                            <i class="bi bi-pencil-square me-1"></i>Düzenle
+                                        </a>
+                                        <a asp-controller="Departman" asp-action="Sil" asp-route-id="@item.DepartmanId" class="btn btn-danger btn-sm text-nowrap" onclick="return confirm('Bu departmanı silmek istediğinize emin misiniz?');">
+                                            <i class="bi bi-trash me-1"></i>Sil
+                                        </a>
+                                    </div>
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning text-center py-4 shadow-sm">
+            <p class="mb-2 fw-semibold">Arama kriterlerinize uygun kayıt bulunamadı.</p>
+            <a asp-controller="Departman" asp-action="Index" class="btn btn-sm btn-outline-dark">
+                <i class="bi bi-arrow-counterclockwise me-1"></i>Filtreyi Temizle
+            </a>
+        </div>
+    }
+</div>

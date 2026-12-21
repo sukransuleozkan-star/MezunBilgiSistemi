@@ -1,0 +1,179 @@
+﻿@model MezunBilgiSistemi.Models.Kullanici
+
+@{
+    ViewData["Title"] = "Giriş ve Üyelik";
+    int currentYear = DateTime.Now.Year;
+    bool uyeOlSekmesiAktif = ViewBag.AktifSekme as string == "UyeOl";
+    string girisEmail = ViewBag.GirisEmail as string ?? string.Empty;
+    string? returnUrl = ViewBag.ReturnUrl as string;
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow border-0">
+                <div class="card-header bg-primary text-white text-center py-3">
+                    <h4 class="mb-0 fw-bold">
+                        <i class="bi bi-mortarboard-fill me-2"></i>Mezun Bilgi Sistemi
+                    </h4>
+                </div>
+
+                <div class="card-body p-4">
+                    @if (TempData["KayitBasarili"] != null)
+                    {
+                        <div class="alert alert-success">
+                            <i class="bi bi-check-circle-fill me-1"></i>@TempData["KayitBasarili"]
+                        </div>
+                    }
+                    @if (ViewBag.Hata != null)
+                    {
+                        <div class="alert alert-danger">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i>@ViewBag.Hata
+                        </div>
+                    }
+
+                    <ul class="nav nav-tabs nav-fill mb-4" id="girisUyelikTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link fw-bold @(!uyeOlSekmesiAktif ? "active" : "")"
+                                    id="giris-tab"
+                                    data-bs-toggle="tab"
+                                    data-bs-target="#giris-panel"
+                                    type="button"
+                                    role="tab">
+                                <i class="bi bi-box-arrow-in-right me-1"></i>Giriş Yap
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link fw-bold @(uyeOlSekmesiAktif ? "active" : "")"
+                                    id="uyeol-tab"
+                                    data-bs-toggle="tab"
+                                    data-bs-target="#uyeol-panel"
+                                    type="button"
+                                    role="tab">
+                                <i class="bi bi-person-plus me-1"></i>Üye Ol
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content" id="girisUyelikTabContent">
+                        @* 1. Sekme: E-posta ve Şifre ile Giriş Yap *@
+                        <div class="tab-pane fade @(!uyeOlSekmesiAktif ? "show active" : "")"
+                             id="giris-panel"
+                             role="tabpanel">
+                            <form asp-controller="Giris" asp-action="Index" method="post">
+                                @Html.AntiForgeryToken()
+                                @if (!string.IsNullOrWhiteSpace(returnUrl))
+                                {
+                                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                }
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">E-posta Adresi</label>
+                                    <input type="email"
+                                           name="email"
+                                           value="@girisEmail"
+                                           class="form-control"
+                                           placeholder="ornek@eposta.com"
+                                           required />
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Şifre</label>
+                                    <input type="password"
+                                           name="sifre"
+                                           class="form-control"
+                                           placeholder="Şifreniz"
+                                           required />
+                                </div>
+
+                                <button type="submit" class="btn btn-primary w-100 fw-bold">
+                                    <i class="bi bi-box-arrow-in-right me-1"></i>Giriş Yap
+                                </button>
+                            </form>
+                        </div>
+
+                        @* 2. Sekme: Yeni Üye Kaydı *@
+                        <div class="tab-pane fade @(uyeOlSekmesiAktif ? "show active" : "")"
+                             id="uyeol-panel"
+                             role="tabpanel">
+                            <form asp-controller="Giris" asp-action="UyeOl" method="post">
+                                @Html.AntiForgeryToken()
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Ad Soyad</label>
+                                    <input type="text"
+                                           name="AdSoyad"
+                                           value="@Model?.AdSoyad"
+                                           class="form-control"
+                                           placeholder="Adınız ve soyadınız"
+                                           required />
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">E-posta Adresi</label>
+                                    <input type="email"
+                                           name="Email"
+                                           value="@Model?.Email"
+                                           class="form-control"
+                                           placeholder="ornek@eposta.com"
+                                           required />
+                                </div>
+
+                                <div class="row g-2 mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold">Bölüm / Departman</label>
+                                        <select name="DepartmanId"
+                                                asp-items="ViewBag.DepartmanId"
+                                                class="form-select">
+                                            <option value="">-- Bölüm Seçiniz --</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold">Şehir</label>
+                                        <select name="SehirId"
+                                                asp-items="ViewBag.SehirId"
+                                                class="form-select">
+                                            <option value="">-- Şehir Seçiniz --</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Mezuniyet Yılı</label>
+                                    <select name="MezuniyetYili" class="form-select" required>
+                                        <option value="">-- Yıl Seçiniz --</option>
+                                        @for (int yil = currentYear; yil >= 1980; yil--)
+                                        {
+                                            <option value="@yil" selected="@(Model?.MezuniyetYili == yil)">@yil</option>
+                                        }
+                                    </select>
+                                </div>
+
+                                <div class="row g-2 mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold">Şifre</label>
+                                        <input type="password"
+                                               name="Sifre"
+                                               class="form-control"
+                                               required />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold">Şifre Tekrar</label>
+                                        <input type="password"
+                                               name="sifreTekrar"
+                                               class="form-control"
+                                               required />
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-success w-100 fw-bold">
+                                    <i class="bi bi-person-plus me-1"></i>Üye Ol
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

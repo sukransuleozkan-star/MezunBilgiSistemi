@@ -1,0 +1,93 @@
+﻿@* Silinen Kayıtlar (Çöp Kutusu) - Soft Delete ile Arşivlenen Mezunlar ve Geri Yükleme *@
+@model IEnumerable<MezunBilgiSistemi.Models.Kullanici>
+
+@{
+    ViewData["Title"] = "Silinen Kayıtlar";
+    int toplamSilinen = Model?.Count() ?? 0;
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <h2 class="text-danger mb-0">
+            <i class="bi bi-trash me-2"></i>Silinen Kayıtlar (Çöp Kutusu)
+        </h2>
+        <a asp-controller="Kullanici" asp-action="Index" class="btn btn-outline-primary">
+            <i class="bi bi-arrow-left me-1"></i>Mezun Havuzuna Dön
+        </a>
+    </div>
+
+    @if (TempData["Mesaj"] != null)
+    {
+        <div class="alert alert-success">@TempData["Mesaj"]</div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="text-muted small">
+            Arşivdeki Silinen Kayıt: <strong class="text-dark">@toplamSilinen</strong>
+        </span>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="table-responsive shadow-sm rounded">
+            <table class="table table-striped table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Ad Soyad</th>
+                        <th>E-posta</th>
+                        <th>Departman</th>
+                        <th>Şehir</th>
+                        <th>Mezuniyet Yılı</th>
+                        <th>Durum</th>
+                        <th>Silinme Zamanı</th>
+                        <th class="text-center" style="width: 150px;">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold">@item.AdSoyad</td>
+                            <td>@item.Email</td>
+                            <td>@(item.Departman != null ? item.Departman.DepartmanAdi : "-")</td>
+                            <td>@(item.Sehir != null ? item.Sehir.SehirAdi : "-")</td>
+                            <td>@(item.MezuniyetYili > 0 ? item.MezuniyetYili.ToString() : "-")</td>
+                            <td>
+                                <span class="badge bg-secondary">
+                                    @(item.Durum != null ? item.Durum.DurumAdi : "Yeni Giriş")
+                                </span>
+                            </td>
+                            <td>
+                                @(item.DeletedAt.HasValue
+                                                        ? item.DeletedAt.Value.ToString("dd.MM.yyyy HH:mm")
+                                                        : "-")
+                    </td>
+                    <td class="text-center">
+                        <form asp-controller="Kullanici"
+                              asp-action="GeriYukle"
+                              asp-route-id="@item.KullaniciId"
+                              method="post"
+                              class="d-inline"
+                              onsubmit="return confirm('Bu kaydı geri yüklemek istediğinize emin misiniz?');">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-success btn-sm">
+                                <i class="bi bi-arrow-counterclockwise me-1"></i>Geri Yükle
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                                }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info text-center py-4 shadow-sm">
+            <p class="mb-2 fw-semibold">Çöp kutusunda silinmiş mezun kaydı bulunmuyor.</p>
+            <a asp-controller="Kullanici" asp-action="Index" class="btn btn-sm btn-outline-dark">
+                Mezun Havuzuna Dön
+            </a>
+        </div>
+    }
+</div>

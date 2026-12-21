@@ -1,0 +1,20 @@
+﻿@* Kullanıcının profil detaylarını görüntülediği ekran *@
+@model MezunBilgiSistemi.Models.Kullanici
+
+@{
+    ViewBag.Title = "Profil Detayı";
+}
+
+<h2>@Model.AdSoyad - Profil Bilgileri</h2>
+
+<div class="card p-3">
+    <p><strong>E-posta:</strong> @Model.Email</p>
+    <p><strong>Departman:</strong> @(Model.Departman != null ? Model.Departman.DepartmanAdi : "-")</p>
+    <p><strong>Şehir:</strong> @Model.Sehir</p>
+    <p><strong>Çalıştığı Kurum:</strong> @Model.CalistigiKurum</p>
+    <p><strong>Ünvan:</strong> @Model.Unvan</p>
+    <p><strong>Mezuniyet Yılı:</strong> @Model.MezuniyetYili</p>
+</div>
+<br />
+<a href="@Url.Action("Guncelle", new { id = Model.KullaniciId })" class="btn btn-warning">Profili Düzenle</a>
+<a href="@Url.Action("Sil", new { id = Model.KullaniciId })" class="btn btn-danger" onclick="return confirm('Hesabınızı silmek istediğinize emin misiniz?');">Hesabımı Sil</a>
